@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tengo algo para ti 💌</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: linear-gradient(160deg, #2b0a1a, #72243e 55%, #d4537e);
+    background-attachment: fixed;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: #fbeaf0;
+    text-align: center;
+    overflow-x: hidden;
+  }
+  .tarjeta {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 400px;
+    padding: 32px 22px;
+    border-radius: 24px;
+    background: rgba(75, 21, 40, .8);
+    border: 1px solid rgba(255, 255, 255, .2);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .45);
+  }
+  h1, h2 { font-family: Georgia, serif; font-weight: 500; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 10px 0; }
+  h2 { font-size: 22px; margin-top: 24px; }
+  button, a.boton { font: inherit; border: 0; cursor: pointer; }
+
+  #corazon {
+    width: 130px;
+    height: 130px;
+    margin: 28px 0;
+    border-radius: 50%;
+    background: #ed93b1;
+    font-size: 60px;
+    animation: latido 1.3s infinite;
+  }
+  #invitacion { animation: aparecer .8s ease-out; }
+
+  .contador { display: flex; gap: 8px; margin: 20px 0 10px; }
+  .contador div {
+    flex: 1;
+    padding: 10px 0;
+    border-radius: 12px;
+    background: #4b1528;
+    font-size: 12px;
+  }
+  .contador b { display: block; font-size: 26px; }
+
+  .fila {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    margin-top: 10px;
+    padding: 13px 15px;
+    border-radius: 14px;
+    background: #fbeaf0;
+    color: #4b1528;
+    text-align: left;
+    line-height: 1.4;
+  }
+  .fila .icono { font-size: 25px; }
+
+  .boton {
+    display: block;
+    width: 100%;
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 14px;
+    background: #ed93b1;
+    color: #4b1528;
+    font-weight: 600 !important;
+    text-decoration: none;
+  }
+  #mensaje { margin-top: 14px; min-height: 24px; line-height: 1.5; }
+
+  .flotante {
+    position: fixed;
+    bottom: -50px;
+    z-index: 3;
+    pointer-events: none;
+    animation: subir 5s linear forwards;
+  }
+  @keyframes latido { 50% { transform: scale(1.12); } }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(25px); } }
+  @keyframes subir { to { transform: translateY(-115vh) rotate(25deg); opacity: 0; } }
+</style>
+</head>
+<body>
+
+<main class="tarjeta">
+  <section id="portada">
+    <p>Tengo algo para ti</p>
+    <button id="corazon" aria-label="Abrir la invitación">💌</button>
+    <h1>Toca para abrir</h1>
+  </section>
+
+  <section id="invitacion" hidden>
+    <p><span id="nombre"></span>, estás invitada a</p>
+    <h1>Nuestra última cita del año</h1>
+    <p>Quiero despedir el 2026 contigo</p>
+
+    <div class="contador">
+      <div><b id="dias">0</b>días</div>
+      <div><b id="horas">0</b>horas</div>
+      <div><b id="minutos">0</b>min</div>
+      <div><b id="segundos">0</b>seg</div>
+    </div>
+
+    <div class="fila"><span class="icono">📅</span><span>Jueves 31 de diciembre<br>2:00 de la tarde</span></div>
+    <div class="fila"><span class="icono">📍</span><span>Esquina del Banco de la Nación<br>Av. 28 de Julio, cuadra 9</span></div>
+
+    <h2>El plan</h2>
+    <div class="fila"><span class="icono">🍽️</span><span>Comer algo rico</span></div>
+    <div class="fila"><span class="icono">🎉</span><span>Divertirnos y reírnos mucho</span></div>
+    <button class="fila" id="secreto">
+      <span class="icono" id="iconoSecreto">🔒</span>
+      <span id="textoSecreto">Plan secreto: toca para descubrirlo</span>
+    </button>
+
+    <button class="boton" id="aceptar">Sí, acepto 💖</button>
+    <p id="mensaje" aria-live="polite"></p>
+    <a class="boton" id="whatsapp" target="_blank" rel="noopener" hidden>Avisarle por WhatsApp 💬</a>
+  </section>
+</main>
+
+<script>
+  // ====== CAMBIA ESTO ======
+  const NOMBRE = "Mi amor";
+  const MI_WHATSAPP = ""; // 51 + tu número, sin + ni espacios. Ej: "51999999999"
+  const FECHA = new Date("2026-12-31T14:00:00-05:00");
+  const PLAN_SECRETO = "Tú y yo a solas, sin ropa y sin apuro 😏";
+  // =========================
+
+  const $ = id => document.getElementById(id);
+  $("nombre").textContent = NOMBRE;
+
+  function lanzarCorazones(cantidad) {
+    const iconos = ["❤️", "💖", "💕", "🌹", "✨"];
+    for (let i = 0; i < cantidad; i++) {
+      const c = document.createElement("span");
+      c.className = "flotante";
+      c.textContent = iconos[Math.floor(Math.random() * iconos.length)];
+      c.style.left = Math.random() * 95 + "vw";
+      c.style.fontSize = 18 + Math.random() * 24 + "px";
+      c.style.animationDelay = Math.random() * 2 + "s";
+      c.addEventListener("animationend", () => c.remove());
+      document.body.appendChild(c);
+    }
+  }
+
+  $("corazon").addEventListener("click", () => {
+    $("portada").hidden = true;
+    $("invitacion").hidden = false;
+    lanzarCorazones(25);
+  });
+
+  $("secreto").addEventListener("click", () => {
+    $("iconoSecreto").textContent = "🔥";
+    $("textoSecreto").textContent = PLAN_SECRETO;
+  });
+
+  $("aceptar").addEventListener("click", () => {
+    $("aceptar").textContent = "¡Es una cita! 🥰";
+    $("mensaje").textContent = "Te espero el jueves a las 2. Ponte linda, aunque ya lo eres.";
+    lanzarCorazones(45);
+    if (MI_WHATSAPP) {
+      const texto = encodeURIComponent("Sí acepto 💖 Nos vemos el jueves 31 a las 2");
+      $("whatsapp").href = `https://wa.me/${MI_WHATSAPP}?text=${texto}`;
+      $("whatsapp").hidden = false;
+    }
+  });
+
+  function actualizarContador() {
+    const s = Math.max(0, Math.floor((FECHA - Date.now()) / 1000));
+    $("dias").textContent = Math.floor(s / 86400);
+    $("horas").textContent = Math.floor(s / 3600) % 24;
+    $("minutos").textContent = Math.floor(s / 60) % 60;
+    $("segundos").textContent = s % 60;
+  }
+  actualizarContador();
+  setInterval(actualizarContador, 1000);
+</script>
+</body>
+</html>
